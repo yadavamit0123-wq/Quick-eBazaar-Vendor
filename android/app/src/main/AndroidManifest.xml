@@ -30,7 +30,6 @@
    <application
        android:label="Quick eBazaar Vendor"
        android:name="${applicationName}"
-       android:extractNativeLibs="true"
        android:icon="@mipmap/ic_launcher"
        android:requestLegacyExternalStorage="true"
        android:usesCleartextTraffic="false"
