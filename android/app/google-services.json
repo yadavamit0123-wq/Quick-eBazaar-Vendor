@@ -1,0 +1,127 @@
+{
+  "project_info": {
+    "project_number": "92438126207",
+    "firebase_url": "https://quick-ebazaar-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "quick-ebazaar",
+    "storage_bucket": "quick-ebazaar.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92438126207:android:fd9d0cf504455972f2a94a",
+        "android_client_info": {
+          "package_name": "com.pt.quickebazaar"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "92438126207-ha3d2b5v8qlb1d7m4ag2pmbrjj26vqf0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlI-belpcPswFr4iVD5Vt0T_ZGSUIE1zk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "92438126207-ha3d2b5v8qlb1d7m4ag2pmbrjj26vqf0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "92438126207-6dk60hbr4njjidtpocqpmt8sf3pbf02d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "quick-ebazaar"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92438126207:android:a80a164b02363641f2a94a",
+        "android_client_info": {
+          "package_name": "com.pt.quickebazaardelivery"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "92438126207-srkbhiuujlsjng34miupcvqnc8ripjfb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pt.quickebazaardelivery",
+            "certificate_hash": "4dfd8bcd3d2d0957d024eb3eb0e6f1c94e28381b"
+          }
+        },
+        {
+          "client_id": "92438126207-ha3d2b5v8qlb1d7m4ag2pmbrjj26vqf0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlI-belpcPswFr4iVD5Vt0T_ZGSUIE1zk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "92438126207-ha3d2b5v8qlb1d7m4ag2pmbrjj26vqf0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "92438126207-6dk60hbr4njjidtpocqpmt8sf3pbf02d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "quick-ebazaar"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92438126207:android:d48d3680d1bd438bf2a94a",
+        "android_client_info": {
+          "package_name": "com.pt.quickebazaarvendor"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "92438126207-ha3d2b5v8qlb1d7m4ag2pmbrjj26vqf0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlI-belpcPswFr4iVD5Vt0T_ZGSUIE1zk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "92438126207-ha3d2b5v8qlb1d7m4ag2pmbrjj26vqf0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "92438126207-6dk60hbr4njjidtpocqpmt8sf3pbf02d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "quick-ebazaar"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

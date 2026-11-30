@@ -1,0 +1,6 @@
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=YOUR_KEY_ALIAS
+storeFile=../upload-keystore.jks
+# storeFile path is relative to android/app/
+# Copy prt.jks to android/upload-keystore.jks for local builds
