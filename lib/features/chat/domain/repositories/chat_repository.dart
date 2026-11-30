@@ -63,8 +63,16 @@ class ChatRepository implements ChatRepositoryInterface{
 
     if(platformFile != null ) {
       if(platformFile.isNotEmpty){
-        for(PlatformFile pfile in platformFile) {
-          request.files.add(http.MultipartFile('file[]', pfile.readStream!, pfile.size, filename: basename(pfile.name)));
+        for (PlatformFile pfile in platformFile) {
+          final length = pfile.lengthSync() ?? await pfile.length() ?? 0;
+          request.files.add(
+            http.MultipartFile(
+              'file[]',
+              pfile.readAsByteStream(),
+              length,
+              filename: basename(pfile.name),
+            ),
+          );
         }
       }
     }

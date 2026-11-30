@@ -355,18 +355,14 @@ class DigitalProductController extends ChangeNotifier {
       disallowedExtensions.addAll(['zip']);
     }
 
-    FilePickerResult? result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      withReadStream: true,
-      withData: true,
-    );
+    PlatformFile? picked = await FilePicker.pickFile(type: FileType.custom);
 
     bool hasInvalidFile = false;
 
-    if(result != null) {
-      if (disallowedExtensions.contains(result.files.first.extension?.toLowerCase())) {
+    if (picked != null) {
+      if (disallowedExtensions.contains(picked.extension?.toLowerCase())) {
         hasInvalidFile = true;
-        result = null;
+        picked = null;
       }
     }
 
@@ -374,11 +370,8 @@ class DigitalProductController extends ChangeNotifier {
       showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
     }
 
-    if(result != null) {
-      Uint8List? imageBytes = result.files.first.bytes;
-      File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
-
-      XFile xFile =  XFile(file.path);
+    if(picked != null) {
+      final XFile xFile = picked.xFile;
 
       double fileSizeInMB = await ImageValidationHelper.getImageSizeFromXFile(xFile);
 
@@ -388,8 +381,7 @@ class DigitalProductController extends ChangeNotifier {
         showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemImageFileUploadMaxSize ??  AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
       } else {
         _variationFileList[index][subIndex].file = xFile;
-        PlatformFile? fileNamed = result.files.first;
-        _variationFileList[index][subIndex].fileName = fileNamed.name;
+        _variationFileList[index][subIndex].fileName = picked.name;
       }
     }
 
@@ -421,18 +413,14 @@ class DigitalProductController extends ChangeNotifier {
       disallowedExtensions.addAll(['zip']);
     }
 
-    FilePickerResult? result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      withReadStream: true,
-      withData: true,
-    );
+    PlatformFile? picked = await FilePicker.pickFile(type: FileType.custom);
 
     bool hasInvalidFile = false;
 
-    if(result != null) {
-      if (disallowedExtensions.contains(result.files.first.extension?.toLowerCase())) {
+    if (picked != null) {
+      if (disallowedExtensions.contains(picked.extension?.toLowerCase())) {
         hasInvalidFile = true;
-        result = null;
+        picked = null;
       }
     }
 
@@ -441,11 +429,8 @@ class DigitalProductController extends ChangeNotifier {
     }
 
 
-    if(result != null) {
-      Uint8List? imageBytes = result.files.first.bytes;
-      File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
-
-      XFile xFile =  XFile(file.path);
+    if(picked != null) {
+      final XFile xFile = picked.xFile;
       double value =  await ImageValidationHelper.getImageSizeFromXFile(xFile);
       ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
 

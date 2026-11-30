@@ -250,17 +250,17 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
                           allowedFileExtensions.addAll(['zip']);
                         }
 
-                        FilePickerResult? result = await FilePicker.pickFiles(
+                        PlatformFile? picked = await FilePicker.pickFile(
                           type: FileType.custom,
                           allowedExtensions: allowedFileExtensions,
                         );
 
                         bool hasInvalidFile = false;
 
-                        if(result != null) {
-                          if (allowedFileExtensions.contains(result.files.first.extension?.toLowerCase())) {
+                        if (picked != null) {
+                          if (allowedFileExtensions.contains(picked.extension?.toLowerCase())) {
                             hasInvalidFile = true;
-                            result = null;
+                            picked = null;
                           }
                         }
 
@@ -270,8 +270,8 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
 
                         ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
 
-                        if (result != null) {
-                          file = File(result.files.single.path!);
+                        if (picked != null && picked.path != null) {
+                          file = File(picked.path!);
                           double fileSizeInMB = ImageValidationHelper.getFileSizeFromFile(file!);
 
                           if(fileSizeInMB > (configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)) {
@@ -280,7 +280,7 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
                             }
                           } else {
                             fileSize = await file!.length();
-                            fileNamed = result.files.first;
+                            fileNamed = picked;
                             orderDetailsController.setSelectedFileName(file);
                           }
                         } else {

@@ -32,8 +32,8 @@ class OrderController extends ChangeNotifier {
   bool get selfDelivery => _selfDelivery;
   bool get thirdPartyDelivery => _thirdPartyDelivery;
 
-  FilePickerResult? _otherFile;
-  FilePickerResult? get otherFile => _otherFile;
+  PlatformFile? _otherFile;
+  PlatformFile? get otherFile => _otherFile;
 
   PlatformFile? fileNamed;
   File? file;

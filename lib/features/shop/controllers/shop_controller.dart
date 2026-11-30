@@ -526,19 +526,17 @@ class ShopController extends ChangeNotifier {
 
 
   void pickTinCertificateFile() async {
-    FilePickerResult? result = await FilePicker.pickFiles(
+    PlatformFile? picked = await FilePicker.pickFile(
       type: FileType.custom,
-      withReadStream: true,
-      withData: true,
       allowedExtensions: ['pdf', 'jpg', 'jpeg', "doc", 'docx'],
     );
 
     bool hasInvalidFile = false;
-    if(result != null) {
-      if (['pdf', 'jpg', 'jpeg', "doc", 'docx'].contains(result.files.first.extension?.toLowerCase())) {
+    if (picked != null) {
+      if (['pdf', 'jpg', 'jpeg', "doc", 'docx'].contains(picked.extension?.toLowerCase())) {
       } else {
         hasInvalidFile = true;
-        result = null;
+        picked = null;
       }
     }
 
@@ -546,11 +544,8 @@ class ShopController extends ChangeNotifier {
       showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
     }
 
-    if(result != null){
-      Uint8List? imageBytes = result.files.first.bytes;
-      File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
-
-      XFile xFile =  XFile(file.path);
+    if(picked != null){
+      final XFile xFile = picked.xFile;
 
       double fileSizeInMB = await ImageValidationHelper.getImageSizeFromXFile(xFile);
 

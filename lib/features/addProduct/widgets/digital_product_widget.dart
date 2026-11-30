@@ -93,16 +93,16 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
                     disallowedExtensions.addAll(['zip']);
                   }
 
-                  FilePickerResult? result = await FilePicker.pickFiles(
+                  PlatformFile? picked = await FilePicker.pickFile(
                     type: FileType.custom,
                   );
 
                   bool hasInvalidFile = false;
 
-                  if(result != null) {
-                    if (disallowedExtensions.contains(result.files.first.extension?.toLowerCase())) {
+                  if (picked != null) {
+                    if (disallowedExtensions.contains(picked.extension?.toLowerCase())) {
                       hasInvalidFile = true;
-                      result = null;
+                      picked = null;
                     }
                   }
 
@@ -111,17 +111,17 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
                   }
 
 
-                  if (result != null) {
-                    double value =   ImageValidationHelper.getFileSizeFromFile(File(result.files.single.path!));
+                  if (picked != null && picked.path != null) {
+                    double value = ImageValidationHelper.getFileSizeFromFile(File(picked.path!));
 
                     ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
 
                     if(value >  (configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)) {
                       showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
                     } else {
-                      file = File(result.files.single.path!);
+                      file = File(picked.path!);
                       fileSize = await file!.length();
-                      fileNamed = result.files.first;
+                      fileNamed = picked;
                       digitalProductController.setSelectedFileName(file);
                     }
                   }
@@ -201,16 +201,16 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
                                                               disallowedExtensions.addAll(['zip']);
                                                             }
 
-                                                            FilePickerResult? result = await FilePicker.pickFiles(
+                                                            PlatformFile? picked = await FilePicker.pickFile(
                                                               type: FileType.custom,
                                                             );
 
                                                             bool hasInvalidFile = false;
 
-                                                            if(result != null) {
-                                                              if (disallowedExtensions.contains(result.files.first.extension?.toLowerCase())) {
+                                                            if (picked != null) {
+                                                              if (disallowedExtensions.contains(picked.extension?.toLowerCase())) {
                                                                 hasInvalidFile = true;
-                                                                result = null;
+                                                                picked = null;
                                                               }
                                                             }
 
@@ -218,17 +218,17 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
                                                               showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
                                                             }
 
-                                                            if (result != null) {
-                                                              double value =   ImageValidationHelper.getFileSizeFromFile(File(result.files.single.path!));
+                                                            if (picked != null && picked.path != null) {
+                                                              double value = ImageValidationHelper.getFileSizeFromFile(File(picked.path!));
 
                                                               ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
 
                                                               if(value >  (configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)) {
                                                                 showCustomSnackBarWidget('${getTranslated('maximum_image_size', Get.context!)} ${(configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB', Get.context!, sanckBarType: SnackBarType.warning);
                                                               } else {
-                                                                file = File(result.files.single.path!);
+                                                                file = File(picked.path!);
                                                                 fileSize = await file!.length();
-                                                                fileNamed = result.files.first;
+                                                                fileNamed = picked;
                                                                 digitalProductController.setSelectedFileName(file);
                                                               }
                                                             }

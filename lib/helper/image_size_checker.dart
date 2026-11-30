@@ -279,9 +279,13 @@ class ImageValidationHelper{
    //   return imageSize;
    // }
 
+   static int _platformFileBytes(PlatformFile platformFile) {
+     return platformFile.lengthSync() ?? 0;
+   }
+
    static String getFileSizeFromPlatformFileToString(PlatformFile platformFile)  {
 
-     int sizeOfTheFileInBytes =  platformFile.size;
+     int sizeOfTheFileInBytes = _platformFileBytes(platformFile);
      String fileSize = "";
 
      if((sizeOfTheFileInBytes / (1024 * 1024)) > 1){
@@ -293,7 +297,7 @@ class ImageValidationHelper{
    }
 
    static double getFileSizeFromPlatformFileToDouble(PlatformFile platformFile)  {
-     return (platformFile.size / (1024 * 1024));
+     return (_platformFileBytes(platformFile) / (1024 * 1024));
    }
 
 
@@ -307,7 +311,7 @@ class ImageValidationHelper{
 
      double fileSize = 0.0;
      for (var element in platformFiles) {
-       fileSize  = (element.size / (1024 * 1024)) + fileSize;
+       fileSize  = (_platformFileBytes(element) / (1024 * 1024)) + fileSize;
      }
      return fileSize;
    }
