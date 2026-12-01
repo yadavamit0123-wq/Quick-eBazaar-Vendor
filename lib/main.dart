@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -112,7 +113,24 @@ Future<void> main() async {
   try {
     try {
       if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp();
+        if (Platform.isAndroid) {
+          try {
+            await Firebase.initializeApp(
+              name: 'quick-ebazaar-vendor',
+              options: const FirebaseOptions(
+                apiKey: 'AIzaSyAlI-belpcPswFr4iVD5Vt0T_ZGSUIE1zk',
+                projectId: 'quick-ebazaar',
+                messagingSenderId: '92438126207',
+                appId: '1:92438126207:android:d48d3680d1bd438bf2a94a',
+                storageBucket: 'quick-ebazaar.firebasestorage.app',
+              ),
+            );
+          } catch (_) {
+            await Firebase.initializeApp();
+          }
+        } else {
+          await Firebase.initializeApp();
+        }
       }
     } catch (e, st) {
       debugPrint('Firebase init failed: $e\n$st');
