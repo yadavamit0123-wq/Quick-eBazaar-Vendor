@@ -22,6 +22,15 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// AGP 9 lintVital on plugins (firebase_core) can crash CI; skip it for release packaging.
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) {
+            enabled = false
+        }
+    }
+}
+
 // Clean task
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
