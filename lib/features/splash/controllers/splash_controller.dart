@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sixvalley_vendor_app/data/model/response/base/api_response.dart';
 import 'package:sixvalley_vendor_app/features/maintenance/maintenance_screen.dart';
@@ -62,39 +63,53 @@ class SplashController extends ChangeNotifier {
     ApiResponse apiResponse = await serviceInterface.getConfig();
     bool isSuccess;
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _configModel = ConfigModel.fromJson(apiResponse.response!.data);
-      _baseUrls = ConfigModel.fromJson(apiResponse.response!.data).baseUrls;
-      String? currencyCode = serviceInterface.getCurrency();
-      for(CurrencyList currencyList in _configModel!.currencyList!) {
-        if(currencyList.id == _configModel!.systemDefaultCurrency) {
-          if(currencyCode == null || currencyCode.isEmpty) {
-            currencyCode = currencyList.code;
+      try {
+        final data = apiResponse.response!.data;
+        if (data is! Map<String, dynamic>) {
+          notifyListeners();
+          return false;
+        }
+        _configModel = ConfigModel.fromJson(data);
+        _baseUrls = _configModel?.baseUrls;
+        String? currencyCode = serviceInterface.getCurrency();
+        final currencies = _configModel?.currencyList;
+        if (currencies != null) {
+          for (final currencyList in currencies) {
+            if (currencyList.id == _configModel!.systemDefaultCurrency) {
+              if (currencyCode == null || currencyCode.isEmpty) {
+                currencyCode = currencyList.code;
+              }
+              _defaultCurrency = currencyList;
+            }
+            if (currencyList.code == 'USD') {
+              _usdCurrency = currencyList;
+            }
           }
-          _defaultCurrency = currencyList;
+          getCurrencyData(currencyCode);
         }
-        if(currencyList.code == 'USD') {
-          _usdCurrency = currencyList;
-        }
+      } catch (e, st) {
+        debugPrint('Vendor config parse failed: $e\n$st');
+        notifyListeners();
+        return false;
       }
 
-      getCurrencyData(currencyCode);
-
-      if(_configModel?.maintenanceModeData?.maintenanceStatus == 0){
-        if(_configModel?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1 ) {
-          if(_configModel?.maintenanceModeData?.maintenanceTypeAndDuration?.maintenanceDuration == 'customize'){
-
-            DateTime now = DateTime.now();
-            DateTime specifiedDateTime = DateTime.parse(_configModel!.maintenanceModeData!.maintenanceTypeAndDuration!.startDate!);
-
-            Duration difference = specifiedDateTime.difference(now);
-
-
-            if(difference.inMinutes > 0 && (difference.inMinutes < 60 || difference.inMinutes == 60)){
-              _startTimer(specifiedDateTime);
+      try {
+        if(_configModel?.maintenanceModeData?.maintenanceStatus == 0){
+          if(_configModel?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1 ) {
+            if(_configModel?.maintenanceModeData?.maintenanceTypeAndDuration?.maintenanceDuration == 'customize'){
+              final startDate = _configModel?.maintenanceModeData?.maintenanceTypeAndDuration?.startDate;
+              if (startDate != null && startDate.isNotEmpty) {
+                DateTime specifiedDateTime = DateTime.parse(startDate);
+                Duration difference = specifiedDateTime.difference(DateTime.now());
+                if(difference.inMinutes > 0 && difference.inMinutes <= 60){
+                  _startTimer(specifiedDateTime);
+                }
+              }
             }
-
           }
         }
+      } catch (e) {
+        debugPrint('Vendor maintenance timer skipped: $e');
       }
 
       isSuccess = true;
@@ -130,7 +145,9 @@ class SplashController extends ChangeNotifier {
   }
 
   void getCurrencyData(String? currencyCode) {
-    for (var currency in _configModel!.currencyList!) {
+    final list = _configModel?.currencyList;
+    if (list == null) return;
+    for (var currency in list) {
       if(currencyCode == currency.code) {
         _myCurrency = currency;
         _currencyIndex = _configModel!.currencyList!.indexOf(currency);
@@ -142,7 +159,9 @@ class SplashController extends ChangeNotifier {
   Future<List<int?>> getColorList() async {
     List<int?> colorIds = [];
     _colorList = [];
-    for (ColorList item in _configModel!.colors!) {
+    final colors = _configModel?.colors;
+    if (colors == null) return [];
+    for (ColorList item in colors) {
       _colorList!.add(item);
       colorIds.add(item.id);
     }
@@ -182,7 +201,10 @@ class SplashController extends ChangeNotifier {
     _shippingTypeList.clear();
     _shippingTypeList =[];
     ApiResponse apiResponse = await serviceInterface.getShippingTypeList(context,type);
-    _shippingTypeList.addAll(apiResponse.response!.data);
+    final data = apiResponse.response?.data;
+    if (data is List) {
+      _shippingTypeList.addAll(List<String?>.from(data));
+    }
     notifyListeners();
   }
 

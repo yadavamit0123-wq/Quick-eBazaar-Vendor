@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/features/chat/screens/inbox_screen.dart';
@@ -37,92 +38,122 @@ class SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Provider.of<AuthController>(Get.context!,listen: false).setUnAuthorize(false, update: false);
-    initCall();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Provider.of<AuthController>(context, listen: false).setUnAuthorize(false, update: false);
+      initCall();
+    });
+  }
+
+  BuildContext? get _navContext => Get.context ?? (mounted ? context : null);
+
+  void _goToAuth() {
+    final ctx = _navContext;
+    if (ctx == null) return;
+    final auth = Provider.of<AuthController>(ctx, listen: false);
+    if (auth.isLoggedIn()) {
+      Navigator.of(ctx).pushReplacement(MaterialPageRoute(builder: (_) => const DashboardScreen()));
+    } else {
+      Navigator.of(ctx).pushReplacement(MaterialPageRoute(builder: (_) => const AuthScreen()));
+    }
   }
 
   Future<void> initCall() async {
     NetworkInfo.checkConnectivity(context);
-    Provider.of<SplashController>(context, listen: false).initConfig().then((bool isSuccess) {
-      if(isSuccess) {
-        Provider.of<SplashController>(Get.context!, listen: false).getBusinessPagesList('default');
-        Provider.of<SplashController>(Get.context!, listen: false).initShippingTypeList(Get.context!,'');
-        Timer(const Duration(seconds: 1), () async {
-          final config = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-          SellerAppVersionControl? appVersion = Provider.of<SplashController>(Get.context!, listen: false).configModel?.sellerAppVersionControl;
-          String? minimumVersion = '0';
+    try {
+      final isSuccess = await Provider.of<SplashController>(context, listen: false).initConfig();
+      if (!mounted) return;
+      if (!isSuccess) {
+        _goToAuth();
+        return;
+      }
+      final splash = Provider.of<SplashController>(context, listen: false);
+      splash.getBusinessPagesList('default');
+      splash.initShippingTypeList(context, '');
+      Timer(const Duration(seconds: 1), () async {
+        if (!mounted) return;
+        try {
+          final ctx = _navContext;
+          if (ctx == null) return;
+          final splashNow = Provider.of<SplashController>(ctx, listen: false);
+          final config = splashNow.configModel;
+          final SellerAppVersionControl? appVersion = config?.sellerAppVersionControl;
+          String minimumVersion = '0';
 
-          if(Platform.isAndroid) {
-            minimumVersion =  appVersion?.forAndroid?.version ?? '0';
-          } else if(Platform.isIOS) {
+          if (Platform.isAndroid) {
+            minimumVersion = appVersion?.forAndroid?.version ?? '0';
+          } else if (Platform.isIOS) {
             minimumVersion = appVersion?.forIos?.version ?? '0';
           }
+          if (minimumVersion.isEmpty) {
+            minimumVersion = '0';
+          }
 
-
-          if(compareVersions(minimumVersion, AppConstants.appVersion) == 1) {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const UpdateScreen()));
-          } else if(config?.maintenanceModeData?.maintenanceStatus == 1 && config?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1) {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
+          if (compareVersions(minimumVersion, AppConstants.appVersion) == 1) {
+            Navigator.of(ctx).pushReplacement(MaterialPageRoute(builder: (_) => const UpdateScreen()));
+          } else if (config?.maintenanceModeData?.maintenanceStatus == 1 &&
+              config?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1) {
+            Navigator.of(ctx).pushReplacement(MaterialPageRoute(
               builder: (_) => const MaintenanceScreen(),
               settings: const RouteSettings(name: 'MaintenanceScreen'),
             ));
+          } else if (widget.body != null) {
+            final String notificationType = widget.body?.type ?? '';
+            switch (notificationType.toLowerCase()) {
+              case 'chatting':
+                Navigator.of(ctx).pushReplacement(MaterialPageRoute(
+                    builder: (_) => InboxScreen(
+                        fromNotification: true,
+                        initIndex: widget.body?.messageKey == 'message_from_delivery_man' ? 1 : 0)));
+                break;
+              case 'theme':
+                Navigator.of(ctx).pushReplacement(MaterialPageRoute(builder: (_) => const NotificationScreen()));
+                break;
+              case 'order':
+                Navigator.of(ctx).pushReplacement(MaterialPageRoute(
+                    builder: (_) => OrderDetailsScreen(
+                        orderId: int.tryParse(widget.body?.orderId?.toString() ?? '') ?? 0,
+                        fromNotification: true)));
+                break;
+              case 'wallet':
+              case 'wallet_withdraw':
+                Navigator.of(ctx).pushReplacement(
+                    MaterialPageRoute(builder: (_) => const WalletScreen(fromNotification: true)));
+                break;
+              case 'product_request_approved_message':
+                Navigator.of(ctx).pushReplacement(
+                    MaterialPageRoute(builder: (_) => const ProductListMenuScreen(fromNotification: true)));
+                break;
+              case 'refund':
+                Navigator.of(ctx).pushReplacement(MaterialPageRoute(
+                    builder: (_) => RefundDetailsScreen(
+                        fromNotification: true,
+                        refundModel: RefundModel(id: widget.body?.refundId),
+                        orderDetailsId: widget.body?.orderDetailsId)));
+                break;
+              default:
+                Navigator.of(ctx).pushReplacement(MaterialPageRoute(builder: (_) => const NotificationScreen()));
+            }
           } else {
-            if(widget.body != null) {
-              String notificationType = widget.body?.type??"";
-
-              switch(notificationType.toLowerCase()) {
-                case 'chatting' : {
-                  Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (context) => InboxScreen(fromNotification: true, initIndex: widget.body?.messageKey ==  'message_from_delivery_man' ? 1 : 0)));
-                }
-                break;
-
-                case 'theme' : {
-                  Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (context) => const NotificationScreen()));
-                }
-                break;
-
-                case 'order' : {
-                  Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (context) => OrderDetailsScreen(orderId: int.parse(widget.body!.orderId.toString()), fromNotification: true)));
-                }
-                break;
-
-                case 'wallet' : {
-                  Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (context) => const WalletScreen(fromNotification: true)));
-                }
-                break;
-
-                case 'wallet_withdraw' : {
-                  Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (context) => const WalletScreen(fromNotification: true)));
-                }
-                break;
-
-                case 'product_request_approved_message' : {
-                  Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (context) => const ProductListMenuScreen(fromNotification: true)));
-                }
-                break;
-
-                case 'refund' : {
-                  Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (context) =>  RefundDetailsScreen(fromNotification: true, refundModel: RefundModel(id: widget.body!.refundId), orderDetailsId: widget.body!.orderDetailsId)));
-                }
-                break;
-
-                default: {
-                  Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (context) => const NotificationScreen()));
-                } break;
-              }
-
+            final auth = Provider.of<AuthController>(ctx, listen: false);
+            if (auth.isLoggedIn()) {
+              await auth.updateToken(ctx);
+              if (!mounted) return;
+              Navigator.of(_navContext ?? ctx)
+                  .pushReplacement(MaterialPageRoute(builder: (_) => const DashboardScreen()));
             } else {
-              if(Provider.of<AuthController>(context, listen: false).isLoggedIn()) {
-                await Provider.of<AuthController>(context, listen: false).updateToken(context);
-                Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()));
-              } else {
-                Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const AuthScreen()));
-              }
+              Navigator.of(ctx).pushReplacement(MaterialPageRoute(builder: (_) => const AuthScreen()));
             }
           }
-        });
-      }
-    });
+        } catch (e, st) {
+          debugPrint('Vendor splash routing failed: $e\n$st');
+          _goToAuth();
+        }
+      });
+    } catch (e, st) {
+      debugPrint('Vendor splash init failed: $e\n$st');
+      _goToAuth();
+    }
   }
 
   @override
@@ -146,7 +177,8 @@ class SplashScreenState extends State<SplashScreen> {
                 Hero(
                     tag:'logo',
                     child: Image.asset(Images.whiteLogo, height: 80.0,
-                        fit: BoxFit.cover, width: 80.0)),
+                        fit: BoxFit.cover, width: 80.0,
+                        errorBuilder: (_, __, ___) => const SizedBox(height: 80, width: 80))),
                 const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
                 Text(AppConstants.appName, style: titilliumBold.copyWith(fontSize: Dimensions.fontSizeWallet,
                     color: Colors.white),

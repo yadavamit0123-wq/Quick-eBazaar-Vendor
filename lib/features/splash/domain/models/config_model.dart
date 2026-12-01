@@ -234,12 +234,19 @@ class ConfigModel {
     if (json['language'] != null) {
       _languageList = [];
       json['language'].forEach((v) {
-        _languageList!.add(Language.fromJson(v));
+        if (v is Map) {
+          _languageList!.add(Language.fromJson(Map<String, dynamic>.from(v)));
+        }
       });
     }
 
-    _colors = List<ColorList>.from(json["colors"].map((x) => ColorList.fromJson(x)));
-    _unit = List<String>.from(json["unit"].map((x) => x));
+    if (json['colors'] != null) {
+      _colors = List<ColorList>.from(
+          (json['colors'] as List).whereType<Map>().map((x) => ColorList.fromJson(Map<String, dynamic>.from(x))));
+    }
+    if (json['unit'] != null) {
+      _unit = List<String>.from((json['unit'] as List).map((x) => x.toString()));
+    }
     _aboutUs = json['about_us'];
     _privacyPolicy = json['privacy_policy'];
     if (json['faq'] != null) {

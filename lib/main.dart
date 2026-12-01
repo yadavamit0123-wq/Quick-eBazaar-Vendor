@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -75,39 +76,61 @@ import 'package:sixvalley_vendor_app/common/controller/tutorial_controller.dart'
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+void _guardUncaughtErrors() {
+  FlutterError.onError = (details) {
+    FlutterError.dumpErrorToConsole(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Uncaught: $error\n$stack');
+    return true;
+  };
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _guardUncaughtErrors();
 
-  if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp();
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp();
+    }
+  } catch (e, st) {
+    debugPrint('Firebase init failed: $e\n$st');
   }
 
-  await FlutterDownloader.initialize(
-    debug: kDebugMode,
-    ignoreSsl: kDebugMode,
-  );
+  try {
+    await FlutterDownloader.initialize(
+      debug: kDebugMode,
+      ignoreSsl: kDebugMode,
+    );
+  } catch (e) {
+    debugPrint('FlutterDownloader init failed: $e');
+  }
+
   await di.init();
 
-
-  await Permission.notification.isDenied.then((value) {
-    if (value) {
-      Permission.notification.request();
-    }
-  });
-  NotificationBody? body;
   try {
-    final RemoteMessage? remoteMessage = await FirebaseMessaging.instance.getInitialMessage();
-    if (remoteMessage != null) {
-      body = NotificationBody.fromJson(remoteMessage.data);
+    if (await Permission.notification.isDenied) {
+      await Permission.notification.request();
     }
-  } catch(e) {
-    if (kDebugMode) {
-      print(e);
-    }
+  } catch (e) {
+    debugPrint('Notification permission failed: $e');
   }
 
-  await MyNotification.initialize(flutterLocalNotificationsPlugin);
-  FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+  NotificationBody? body;
+  if (Firebase.apps.isNotEmpty) {
+    try {
+      final RemoteMessage? remoteMessage =
+          await FirebaseMessaging.instance.getInitialMessage();
+      if (remoteMessage != null) {
+        body = NotificationBody.fromJson(remoteMessage.data);
+      }
+      await MyNotification.initialize(flutterLocalNotificationsPlugin);
+      FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+    } catch (e) {
+      debugPrint('Notification setup failed: $e');
+    }
+  }
 
   runApp(MultiProvider(
     providers: [
@@ -189,6 +212,9 @@ class MyApp extends StatelessWidget {
       theme: Provider.of<ThemeController>(context).darkTheme ? dark : light,
       locale: Provider.of<LocalizationController>(context).locale,
       builder:(context,child) {
+        if (child == null) {
+          return const SizedBox.shrink();
+        }
         return Consumer<ShopController>(
           builder: (context, shopController, _) {
             return Consumer<ProductController>(
@@ -196,11 +222,13 @@ class MyApp extends StatelessWidget {
                   return MediaQuery(
                     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
                     child: Stack(children: [
-                      SafeArea(top: false, child: child!),
+                      SafeArea(top: false, child: child),
 
 
-                      if(Provider.of<AuthController>(context, listen: false).isLoggedIn() && shopController.shopModel != null &&
-                        (100 != (shopController.shopModel?.setupGuideApp?.values.where((v) => v == 1).length ?? 0) / (shopController.shopModel?.setupGuideApp?.length ?? 0) * 100))
+                      if(Provider.of<AuthController>(context, listen: false).isLoggedIn() &&
+                          shopController.shopModel != null &&
+                          (shopController.shopModel?.setupGuideApp?.isNotEmpty ?? false) &&
+                        (100 != (shopController.shopModel?.setupGuideApp?.values.where((v) => v == 1).length ?? 0) / (shopController.shopModel?.setupGuideApp?.length ?? 1) * 100))
                         Selector<ShowBottomSheetController, bool>(
                           selector: (_, provider) => provider.isBottomSheetOpen,
                           builder: (_, isBottomSheetOpen, __) {
@@ -407,8 +435,8 @@ class _BottomSheetObserver extends NavigatorObserver {
 
   @override
   void didReplace({Route? newRoute, Route? oldRoute}) {
-    if (_isOverlay(oldRoute!)) _activeOverlayRoutes.remove(oldRoute);
-    if (_isOverlay(newRoute!)) _activeOverlayRoutes.add(newRoute);
+    if (oldRoute != null && _isOverlay(oldRoute)) _activeOverlayRoutes.remove(oldRoute);
+    if (newRoute != null && _isOverlay(newRoute)) _activeOverlayRoutes.add(newRoute);
     _updateState();
   }
 }
