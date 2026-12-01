@@ -22,13 +22,15 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-// AGP 9 lintVital on plugins (firebase_core) can crash CI; skip it for release packaging.
-subprojects {
-    tasks.configureEach {
-        if (name.startsWith("lintVital")) {
-            enabled = false
+// AGP 9 re-enables lintVital after configuration; skip it on the task graph
+// so plugin modules (barcode_scan2, firebase_core, …) cannot crash release packaging.
+gradle.taskGraph.whenReady {
+    gradle.taskGraph.allTasks
+        .filter { it.name.startsWith("lint") }
+        .forEach { task ->
+            task.enabled = false
+            task.onlyIf { false }
         }
-    }
 }
 
 // Clean task

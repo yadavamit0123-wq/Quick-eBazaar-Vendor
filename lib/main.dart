@@ -77,6 +77,15 @@ final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterL
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 bool _latePluginsReady = false;
 
+bool hasDefaultFirebase() {
+  try {
+    Firebase.app();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 Future<void> initVendorLatePlugins() async {
   if (_latePluginsReady) return;
   _latePluginsReady = true;
@@ -110,6 +119,7 @@ Future<void> main() async {
   _guardUncaughtErrors();
 
   NotificationBody? body;
+  var diReady = false;
   try {
     try {
       if (Firebase.apps.isEmpty) {
@@ -125,7 +135,7 @@ Future<void> main() async {
                 storageBucket: 'quick-ebazaar.firebasestorage.app',
               ),
             );
-          } catch (_) {
+          } finally {
             await Firebase.initializeApp();
           }
         } else {
@@ -140,8 +150,9 @@ Future<void> main() async {
     // both can native-crash when no Activity is ready.
 
     await di.init();
+    diReady = true;
 
-    if (Firebase.apps.isNotEmpty) {
+    if (hasDefaultFirebase()) {
       try {
         final RemoteMessage? remoteMessage =
             await FirebaseMessaging.instance.getInitialMessage();
@@ -155,6 +166,13 @@ Future<void> main() async {
     }
   } catch (e, st) {
     debugPrint('Vendor startup failed: $e\n$st');
+  }
+
+  if (!diReady) {
+    runApp(const MaterialApp(
+      home: Scaffold(body: Center(child: Text('App failed to start'))),
+    ));
+    return;
   }
 
   runApp(MultiProvider(
