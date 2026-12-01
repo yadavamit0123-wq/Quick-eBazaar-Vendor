@@ -9,32 +9,36 @@ import 'package:sixvalley_vendor_app/features/auth/screens/auth_screen.dart';
 
 class ApiChecker {
   static void checkApi(ApiResponse apiResponse,  {bool firebaseResponse = false}) {
+    final ctx = Get.context;
+    if (ctx == null) return;
     if(apiResponse.error.toString() == 'unauthorized') {
-      Provider.of<AuthController>(Get.context!,listen: false).clearSharedData();
+      Provider.of<AuthController>(ctx,listen: false).clearSharedData();
 
-      if(Provider.of<AuthController>(Get.context!,listen: false).isUnAuthorize == false) {
+      if(Provider.of<AuthController>(ctx,listen: false).isUnAuthorize == false) {
         debugPrint("==401==>>Inside");
         try {
-          Navigator.of(Get.context!).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const AuthScreen()), (route) => false);
+          Navigator.of(ctx).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const AuthScreen()), (route) => false);
         } catch( ex) {
           debugPrint("===RouteException==>>$ex");
         }
       }
-      Provider.of<AuthController>(Get.context!,listen: false).setUnAuthorize(true, update: true);
-
-      // Navigator.of(Get.context!).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => const AuthScreen()), (route) => false);
+      Provider.of<AuthController>(ctx,listen: false).setUnAuthorize(true, update: true);
     }else {
       String? errorMessage;
       if (apiResponse.error is String) {
         errorMessage = apiResponse.error.toString();
       } else {
-        errorMessage = apiResponse.error.errors[0].message;
+        try {
+          errorMessage = apiResponse.error.errors[0].message;
+        } catch (_) {
+          errorMessage = apiResponse.error.toString();
+        }
       }
       if (kDebugMode) {
         print(errorMessage);
       }
-      if(errorMessage != ''){
-        showCustomSnackBarWidget(firebaseResponse ? errorMessage?.replaceAll('_', ' ') : errorMessage, Get.context!, sanckBarType: SnackBarType.error);
+      if(errorMessage != null && errorMessage.isNotEmpty){
+        showCustomSnackBarWidget(firebaseResponse ? errorMessage.replaceAll('_', ' ') : errorMessage, ctx, sanckBarType: SnackBarType.error);
       }
     }
   }

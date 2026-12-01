@@ -39,14 +39,13 @@ class DashboardScreenState extends State<DashboardScreen> {
   late List<Widget> _screens;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
   FlutterLocalNotificationsPlugin? flutterLocalNotificationsPlugin;
-  final configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-
 
   @override
   void initState() {
     super.initState();
-    String languageCode = Provider.of<LocalizationController>(context, listen: false).locale.countryCode == 'US'?
-    'en':Provider.of<LocalizationController>(context, listen: false).locale.countryCode!.toLowerCase();
+    final configModel = Provider.of<SplashController>(context, listen: false).configModel;
+    final countryCode = Provider.of<LocalizationController>(context, listen: false).locale.countryCode;
+    String languageCode = countryCode == 'US' ? 'en' : (countryCode ?? 'en').toLowerCase();
     Provider.of<ProfileController>(context, listen: false).getSellerInfo();
     Provider.of<DigitalProductController>(context, listen: false).getDigitalAuthor();
     Provider.of<DigitalProductController>(context, listen: false).getPublishingHouse();

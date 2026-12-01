@@ -8,7 +8,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:sixvalley_vendor_app/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:sixvalley_vendor_app/features/addProduct/controllers/add_product_image_controller.dart';
@@ -75,6 +74,25 @@ import 'package:sixvalley_vendor_app/common/controller/tutorial_controller.dart'
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+bool _latePluginsReady = false;
+
+Future<void> initVendorLatePlugins() async {
+  if (_latePluginsReady) return;
+  _latePluginsReady = true;
+  try {
+    await FlutterDownloader.initialize(
+      debug: kDebugMode,
+      ignoreSsl: kDebugMode,
+    );
+  } catch (e) {
+    debugPrint('FlutterDownloader init failed: $e');
+  }
+  try {
+    await MyNotification.initialize(flutterLocalNotificationsPlugin);
+  } catch (e) {
+    debugPrint('Local notifications init failed: $e');
+  }
+}
 
 void _guardUncaughtErrors() {
   FlutterError.onError = (details) {
@@ -90,46 +108,35 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _guardUncaughtErrors();
 
+  NotificationBody? body;
   try {
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp();
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp();
+      }
+    } catch (e, st) {
+      debugPrint('Firebase init failed: $e\n$st');
+    }
+
+    // Do not init FlutterDownloader or request permissions before runApp —
+    // both can native-crash when no Activity is ready.
+
+    await di.init();
+
+    if (Firebase.apps.isNotEmpty) {
+      try {
+        final RemoteMessage? remoteMessage =
+            await FirebaseMessaging.instance.getInitialMessage();
+        if (remoteMessage != null) {
+          body = NotificationBody.fromJson(remoteMessage.data);
+        }
+        FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+      } catch (e) {
+        debugPrint('Notification setup failed: $e');
+      }
     }
   } catch (e, st) {
-    debugPrint('Firebase init failed: $e\n$st');
-  }
-
-  try {
-    await FlutterDownloader.initialize(
-      debug: kDebugMode,
-      ignoreSsl: kDebugMode,
-    );
-  } catch (e) {
-    debugPrint('FlutterDownloader init failed: $e');
-  }
-
-  await di.init();
-
-  try {
-    if (await Permission.notification.isDenied) {
-      await Permission.notification.request();
-    }
-  } catch (e) {
-    debugPrint('Notification permission failed: $e');
-  }
-
-  NotificationBody? body;
-  if (Firebase.apps.isNotEmpty) {
-    try {
-      final RemoteMessage? remoteMessage =
-          await FirebaseMessaging.instance.getInitialMessage();
-      if (remoteMessage != null) {
-        body = NotificationBody.fromJson(remoteMessage.data);
-      }
-      await MyNotification.initialize(flutterLocalNotificationsPlugin);
-      FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
-    } catch (e) {
-      debugPrint('Notification setup failed: $e');
-    }
+    debugPrint('Vendor startup failed: $e\n$st');
   }
 
   runApp(MultiProvider(

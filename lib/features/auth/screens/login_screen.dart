@@ -44,7 +44,7 @@ class LoginScreenState extends State<LoginScreen> {
     if(!Provider.of<AuthController>(context, listen: false).isUnAuthorize) {
       _emailController!.text = (Provider.of<AuthController>(context, listen: false).getUserEmail());
       _passwordController!.text = (Provider.of<AuthController>(context, listen: false).getUserPassword());
-      Provider.of<AuthController>(Get.context!,listen: false).setUnAuthorize(true, update: false);
+      Provider.of<AuthController>(context, listen: false).setUnAuthorize(true, update: false);
     }
   }
 

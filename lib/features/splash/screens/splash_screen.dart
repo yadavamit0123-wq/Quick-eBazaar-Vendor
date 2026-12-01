@@ -40,6 +40,7 @@ class SplashScreenState extends State<SplashScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      initVendorLatePlugins();
       Provider.of<AuthController>(context, listen: false).setUnAuthorize(false, update: false);
       initCall();
     });
@@ -166,7 +167,7 @@ class SplashScreenState extends State<SplashScreen> {
             width: MediaQuery.of(context).size.width,
             height: MediaQuery.of(context).size.height,
             child: CustomPaint(
-              painter: SplashPainterWidget(),
+              painter: SplashPainterWidget(color: Theme.of(context).primaryColor),
             ),
           ),
 

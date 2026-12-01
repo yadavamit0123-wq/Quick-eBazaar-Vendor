@@ -33,11 +33,11 @@ class AuthScreen extends StatelessWidget{
                                 child: Image.asset(Images.logo,width: 80),
                               )),
                           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                              Text(getTranslated('seller', context)!,
+                              Text(getTranslated('seller', context) ?? 'Vendor',
                                 style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLargeTwenty, color: Theme.of(context).textTheme.bodyLarge?.color)),
                               const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                              Text(getTranslated('app', context)!,
+                              Text(getTranslated('app', context) ?? 'App',
                                   style: robotoMedium.copyWith(color: Theme.of(context).primaryColor,
                                       fontSize: Dimensions.fontSizeExtraLargeTwenty)),
                             ],
@@ -49,11 +49,11 @@ class AuthScreen extends StatelessWidget{
                 ],),
 
                 Padding( padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                  child: Text(getTranslated('login', context)!,
+                  child: Text(getTranslated('login', context) ?? 'Login',
                     style: titilliumBold.copyWith(fontSize: Dimensions.fontSizeOverlarge, color: Theme.of(context).textTheme.bodyLarge?.color))),
 
                 Padding( padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault,vertical: Dimensions.paddingSizeSmall),
-                  child: Text(getTranslated('manage_your_business_from_app', context)!,
+                  child: Text(getTranslated('manage_your_business_from_app', context) ?? '',
                     style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor)),
                 ),
 
