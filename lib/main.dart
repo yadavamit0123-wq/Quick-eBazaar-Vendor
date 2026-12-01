@@ -207,7 +207,11 @@ class MyApp extends StatelessWidget {
                             return  (!isBottomSheetOpen || TutorialDialogController().isDialogOpen) ? Positioned.fill(
                               child: Align(alignment: Alignment.bottomLeft,
                                 child: Padding(
-                                  padding: EdgeInsets.only(bottom: Platform.isIOS ? 130 : 100, left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
+                                  padding: EdgeInsets.only(
+                                    bottom: defaultTargetPlatform == TargetPlatform.iOS ? 130 : 100,
+                                    left: Dimensions.paddingSizeDefault,
+                                    right: Dimensions.paddingSizeDefault,
+                                  ),
                                   child: GestureDetector(
                                     onTap: () {
                                       TutorialDialogController().show(context);
