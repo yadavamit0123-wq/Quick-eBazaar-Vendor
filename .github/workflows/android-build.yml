@@ -76,6 +76,16 @@ jobs:
           echo "--- Copy paste ---"
           grep -E "SHA1:|SHA256:" /tmp/cert.txt || true
 
+      - name: Route Maven Central through Google mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/maven_central_mirror.gradle ~/.gradle/init.d/
+
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
       - name: Install dependencies
         run: |
           flutter clean
