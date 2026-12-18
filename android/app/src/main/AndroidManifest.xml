@@ -36,7 +36,6 @@
        android:icon="@mipmap/ic_launcher"
        android:requestLegacyExternalStorage="true"
        android:usesCleartextTraffic="false"
-       android:extractNativeLibs="true"
        android:allowBackup="false"
        android:fullBackupOnly="false"
        >
