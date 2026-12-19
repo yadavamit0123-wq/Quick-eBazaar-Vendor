@@ -77,4 +77,6 @@ flutter {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("com.google.firebase:firebase-messaging:23.4.1")
+    // flutter_downloader pins work-runtime 2.9.0 / Room with incomplete R8 keep rules.
+    implementation("androidx.work:work-runtime:2.11.2")
 }
