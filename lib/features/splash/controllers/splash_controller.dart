@@ -215,7 +215,9 @@ class SplashController extends ChangeNotifier {
 
       if (now.isAfter(startTime) || now.isAtSameMomentAs(startTime)) {
         timer.cancel();
-        Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
+        final ctx = Get.context;
+        if (ctx == null) return;
+        Navigator.of(ctx).pushReplacement(MaterialPageRoute(
           builder: (_) => const MaintenanceScreen(),
           settings: const RouteSettings(name: 'MaintenanceScreen'),
         )
